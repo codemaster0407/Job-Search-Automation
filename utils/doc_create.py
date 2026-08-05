@@ -46,7 +46,7 @@ def create_cv_docx(llm_output, file_name):
         run_date = p.add_run(right_text)
         run_date.font.name = 'Arial'
         run_date.font.size = Pt(size)
-        # run_date.bold = bold
+        run_date.bold = bold
 
         return p
 
@@ -73,10 +73,22 @@ def create_cv_docx(llm_output, file_name):
         pf = p.paragraph_format
         pf.left_indent = Pt(12)
         pf.first_line_indent = Pt(-6)
-        pf.space_after = Pt(2)
-        pf.line_spacing = 1.1
+        pf.space_after = Pt(1)
+        pf.line_spacing = 1.05
         pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
         return p
+
+    def add_bottom_border(p):
+        """Add a thin bottom border line under a paragraph (section heading separator)."""
+        pPr = p._p.get_or_add_pPr()
+        pBdr = OxmlElement('w:pBdr')
+        bottom = OxmlElement('w:bottom')
+        bottom.set(qn('w:val'), 'single')
+        bottom.set(qn('w:sz'), '6')      # 0.75pt line
+        bottom.set(qn('w:space'), '2')
+        bottom.set(qn('w:color'), '000000')
+        pBdr.append(bottom)
+        pPr.append(pBdr)
 
     def add_hyperlink(paragraph, text, url, size=10.5):
         part = paragraph.part
@@ -110,46 +122,67 @@ def create_cv_docx(llm_output, file_name):
          align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
 
     contact = para("", size=9, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
-    contact.add_run("E: schaitanya0407@gmail.com | M: +44 77330 56417 | ")
-    add_hyperlink(contact, "L: https://linkedin.com/in/chaitanyasrikanth", "https://linkedin.com/in/chaitanyasrikanth", size=10.5)
-    # contact.add_run(" | ")
+    contact.add_run("E: chaitanyamu24@gmail.com | M: +44 7733056417 | ")
+    add_hyperlink(contact, "LinkedIn", "https://www.linkedin.com/in/chaitanya-srikanth-769406232/", size=10.5)
+    contact.add_run(" | ")
+    add_hyperlink(contact, "Portfolio", "https://codemaster0407.github.io/portfolio/", size=10.5)
+
     # add_hyperlink(contact, "Git", "https://github.com/codemaster0407", size=10.5)
     contact.add_run(" | Coventry, UK")
 
     # ---------- EDUCATION ----------
-    para("EDUCATION & QUALIFICATIONS", bold=True, space_before=6, space_after=6)
+    h = para("EDUCATION & QUALIFICATIONS", bold=True, space_before=4, space_after=2)
+    add_bottom_border(h)
     para_with_date(
         "MSc in Business Analytics | Warwick Business School, UK",
-        "September 2025 – August 2026",
+        "September 2025 – Present",
         bold=True
     )
     b = bullet()
     b.add_run(
-        "Modules: Business Statistics, Predictive and Prescriptive Analytics, "
-        "Marketing Analytics and Technology, Analytics in Practice, Optimisation Models"
+        "Modules: Business Statistics, Advanced Data Analytics, "
+        "Generative AI and its applications, Analytics in Practice, Optimisation Models, Pricing Analytics"
     )
-    
 
     para_with_date(
-        "Bachelors of Technology in Artificial Intelligence | Mahindra University, India",
+        "Bachelors in Artificial Intelligence | Mahindra University, India",
         "September 2020 – August 2024",
         bold=True
     )
     b = bullet()
     b.add_run(
-        "Modules: Deep Learning, Machine Learning, Natural Language Processing, Digital Image Processing"
+        "Modules: Deep Learning, Machine Learning, Natural Language Processing"
     )
     b = bullet()
     b.add_run("GPA: 8.33 / 10")
-
     b = bullet()
     b.add_run(
         "Merit Scholarship for academic excellence, "
-            "awarded for ranking in the top 10% of the cohort for two consecutive years (2021,2022)"
+            "awarded for ranking in the top 10% of the cohort for two consecutive years (2021, 2022)"
     )
 
     # ---------- WORK EXPERIENCE ----------
-    para("WORK & LEADERSHIP EXPERIENCE", bold=True, space_before=6, space_after=6)
+    h = para("WORK AND LEADERSHIP EXPERIENCE", bold=True, space_before=4, space_after=2)
+    add_bottom_border(h)
+
+    para_with_date(
+        "Consultancy Project - West Midland Trains | Warwick Business School, UK",
+        "April 2026 – Present",
+        bold=True
+    )   
+    for pt in llm_output.get("dissertation_project_points", []):
+        b = bullet()
+        b.add_run(pt)
+
+    para_with_date(
+        "Research Intern | WBS Gillmore Financial Center, UK",
+        "April 2026 – Present",
+        bold=True
+    )   
+    for pt in llm_output.get("research_internship_points", []):
+        b = bullet()
+        b.add_run(pt)
+
     para_with_date(
         "Associate AI Engineer | Techolution, India",
         "June 2024 – July 2025",
@@ -161,7 +194,7 @@ def create_cv_docx(llm_output, file_name):
         b.add_run(pt)
 
     para_with_date(
-        "AI Intern| Techolution, India",
+        "AI Intern | Techolution, India",
         "November 2023 – June 2024",
         bold=True
     )
@@ -170,24 +203,9 @@ def create_cv_docx(llm_output, file_name):
         b = bullet()
         b.add_run(pt)
 
-    # ---------- MENTORING ----------
-    para("EXTRA-CURRICULAR EXPERIENCE", bold=True, space_before=8, space_after=6)
-    para_with_date(
-        "Mentor | Warwick Coding Society, UK",
-        "October 2025 – December 2025",
-        bold=True
-    )
-    mentor_experience = llm_output.get('mentoring_experience', None)
-    if mentor_experience == None:
-        b = bullet()
-        b.add_run("Guiding undergraduate students in Python backend and computer vision application development")
-    else:
-        for pt in mentor_experience:
-            b = bullet()
-            b.add_run(pt)
-
     # ---------- SKILLS ----------
-    para("SKILLS AND INTERESTS", bold=True, space_before=8, space_after=6)
+    h = para("SKILLS AND INTERESTS", bold=True, space_before=4, space_after=2)
+    add_bottom_border(h)
 
     b = bullet()
     b.add_run("Skills: ").bold = True
@@ -200,7 +218,8 @@ def create_cv_docx(llm_output, file_name):
     b.add_run("Cloud: ").bold = True
     b.add_run("AWS, Google Cloud Platform")
 
-    para("ACHIEVEMENTS AND CERTIFICATIONS", bold=True, space_before=8, space_after=4)
+    h = para("ACHIEVEMENTS AND CERTIFICATIONS", bold=True, space_before=4, space_after=2)
+    add_bottom_border(h)
     ach_points = llm_output.get('achievements', None)
 
     b = bullet()
@@ -211,7 +230,7 @@ def create_cv_docx(llm_output, file_name):
         "https://www.credly.com/badges/b9a3e1c2-30ea-4b33-8f3b-0755dbe17d5e/linked_in_profile"
     )
 
-    if ach_points == None:
+    if not ach_points:
         b = bullet()
         b.add_run(
             "Winner – 180 Degrees Consulting Warwick CIC × Enactus Warwick Consulting Case Competition (University of Warwick) "
@@ -230,7 +249,8 @@ def create_cv_docx(llm_output, file_name):
             b = bullet()
             b.add_run(x)
 
-    
+
+   
     # ---------- Save ----------
     doc.save(file_name)
 

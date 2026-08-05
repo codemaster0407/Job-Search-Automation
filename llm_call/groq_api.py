@@ -3,12 +3,14 @@ from dotenv import load_dotenv
 import os 
 load_dotenv()
 
-GROQ_KEY = os.getenv("GROQ_KEY")
+GROQ_KEY = os.getenv("GROQ_API_KEY")
 client = Groq(api_key = GROQ_KEY)
+
+
 
 def groq_api_call(prompt):
     completion = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
+        model="llama-3.3-70b-versatile",
         messages=[
         {
             "role": "user",
@@ -28,3 +30,4 @@ def groq_api_call(prompt):
         text += chunk.choices[0].delta.content or ""
     # print('\n')
     return text
+

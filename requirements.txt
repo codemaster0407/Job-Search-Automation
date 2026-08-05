@@ -47,3 +47,4 @@ python-docx
 crawl4ai
 groq
 streamlit
+azure-ai-inference

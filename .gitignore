@@ -4,3 +4,13 @@ api_key.json
 __pycache__/
 *.csv
 jobs_csv/*
+
+# Tracker runtime state (local only)
+tracker/node_modules/
+tracker/data/
+tracker/server.log
+.venv-tracker/
+logs/
+cv_tasks.json
+job_search/seen_jobs.json
+job_search/search_results/

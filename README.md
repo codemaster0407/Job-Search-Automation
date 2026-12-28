@@ -15,7 +15,7 @@ Job-Search-Automation/
 ├── requirements.txt         # Python dependencies
 │
 ├── master_data/
-│   ├── master_cv_context.txt    # Your complete professional background (source of truth)
+│   ├── master_cv_context.md     # Your complete professional background (source of truth)
 │   └── job_description.txt      # Paste the target job description here
 │
 ├── llm_call/
@@ -54,7 +54,7 @@ Job-Search-Automation/
 `main.py` is the core pipeline that generates a tailored CV and cover letter for a given job role. Here is the step-by-step flow:
 
 ```
-master_data/master_cv_context.txt  ──┐
+master_data/master_cv_context.md    ──┐
                                       ├──▶  create_prompt()  ──▶  groq_api_call()  ──▶  save_cv()
 master_data/job_description.txt    ──┘
 ```
@@ -65,7 +65,7 @@ master_data/job_description.txt    ──┘
 
 ```python
 # Config.py
-MASTER_CV_PATH      = 'master_data/master_cv_context.txt '
+MASTER_CV_PATH      = 'master_data/master_cv_context.md'
 JOB_DESCRIPTION_PATH = 'master_data/job_description.txt'
 ```
 
@@ -97,8 +97,7 @@ The prompt is sent to the Groq API (`llm_call/groq_api.py`) using streaming comp
 
 ```json
 {
-  "full_time_experience_points": ["..."],
-  "internship_experience_points": ["..."],
+  "techolution_associate_ai_engineer_points": ["..."],
   "mentoring_experience": ["..."],
   "skills": ["..."],
   "databases": ["..."],
@@ -127,10 +126,10 @@ The prompt is sent to the Groq API (`llm_call/groq_api.py`) using streaming comp
 
 | File | Purpose |
 |---|---|
-| `master_cv_context.txt` | Complete professional background — all work experience, skills, achievements, education. This is what the LLM uses to populate the tailored CV. |
+| `master_cv_context.md` | Complete professional background — all work experience, skills, achievements, education. This is what the LLM uses to populate the tailored CV. |
 | `job_description.txt` | Paste the full job description here before running `main.py`. |
 
-> **Tip:** Keep `master_cv_context.txt` comprehensive and up to date. The LLM selects and reformats bullet points from this context — the richer it is, the better the output.
+> **Tip:** Keep `master_cv_context.md` comprehensive and up to date. The LLM selects and reformats bullet points from this context — the richer it is, the better the output.
 
 ---
 
@@ -172,7 +171,7 @@ jobs_csv/<CompanyName>/
 All path constants live in `Config.py`:
 
 ```python
-MASTER_CV_PATH       = 'master_data/master_cv_context.txt '
+MASTER_CV_PATH       = 'master_data/master_cv_context.md'
 JOB_DESCRIPTION_PATH = 'master_data/job_description.txt'
 LOG                  = False
 ```

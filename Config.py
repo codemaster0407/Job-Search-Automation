@@ -1,4 +1,4 @@
-MASTER_CV_PATH = 'master_data/master_cv_context.txt '
+MASTER_CV_PATH = 'master_data/master_cv_context.md'
 LOG = False 
 JOB_DESCRIPTION_PATH = 'master_data/job_description.txt'
 

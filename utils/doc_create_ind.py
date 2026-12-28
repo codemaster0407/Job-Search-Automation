@@ -6,6 +6,7 @@ from docx.oxml.ns import qn
 
 
 from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
+
 def create_cv_docx_india(llm_output, file_name):
     doc = Document()
 
@@ -23,7 +24,7 @@ def create_cv_docx_india(llm_output, file_name):
 
     # ---------- Helpers ----------
 
-    def para_with_date(left_text, right_text, bold=False, size=10.5, space_before=0, space_after=6):
+    def para_with_date(left_text, right_text, bold=False, size=10.5, space_before=0, space_after=3):
         p = doc.add_paragraph()
         pf = p.paragraph_format
         pf.space_before = Pt(space_before)
@@ -90,7 +91,7 @@ def create_cv_docx_india(llm_output, file_name):
         pBdr.append(bottom)
         pPr.append(pBdr)
 
-    def add_hyperlink(paragraph, text, url, size=10.5, bold=False):
+    def add_hyperlink(paragraph, text, url, size=10.5):
         part = paragraph.part
         r_id = part.relate_to(
             url,
@@ -104,17 +105,21 @@ def create_cv_docx_india(llm_output, file_name):
         run = OxmlElement("w:r")
         r_pr = OxmlElement("w:rPr")
 
-        if bold:
-            b_element = OxmlElement("w:b")
-            r_pr.append(b_element)
-
         r_fonts = OxmlElement("w:rFonts")
         r_fonts.set(qn("w:ascii"), "Arial")
         r_pr.append(r_fonts)
 
+        color = OxmlElement("w:color")
+        color.set(qn("w:val"), "0563C1")
+        r_pr.append(color)
+
         sz = OxmlElement("w:sz")
         sz.set(qn("w:val"), str(size * 2))
         r_pr.append(sz)
+
+        u = OxmlElement("w:u")
+        u.set(qn("w:val"), "single")
+        r_pr.append(u)
 
         run.append(r_pr)
         run.text = text
@@ -127,35 +132,36 @@ def create_cv_docx_india(llm_output, file_name):
 
     contact = para("", size=9, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
     contact.add_run("E: chaitanyamu24@gmail.com | M: +91 9014688471 | ")
-    add_hyperlink(contact, "https://www.linkedin.com/in/chaitanya-srikanth-769406232/", "https://www.linkedin.com/in/chaitanya-srikanth-769406232/", size=10.5)
+    add_hyperlink(contact, "LinkedIn", "https://www.linkedin.com/in/chaitanya-srikanth-769406232/", size=10.5)
     contact.add_run(" | ")
-    # add_hyperlink(contact, "Portfolio", "https://codemaster0407.github.io/portfolio/", size=10.5)
+    add_hyperlink(contact, "Portfolio", "https://codemaster0407.github.io/portfolio/", size=10.5)
 
-    add_hyperlink(contact, "https://github.com/codemaster0407", "https://github.com/codemaster0407", size=10.5)
+    # add_hyperlink(contact, "Git", "https://github.com/codemaster0407", size=10.5)
     contact.add_run(" | Hyderabad, India")
 
+    # ---------- PROFESSIONAL SUMMARY ----------
+    # if llm_output.get("professional_summary"):
+    #     h = para("PROFESSIONAL SUMMARY", bold=True, space_before=4, space_after=2)
+    #     add_bottom_border(h)
+    #     para(llm_output["professional_summary"], space_after=4)
+
     # ---------- EDUCATION ----------
-    h = para("EDUCATION", bold=True, space_before=4, space_after=5)
+    h = para("EDUCATION & QUALIFICATIONS", bold=True, space_before=4, space_after=2)
     add_bottom_border(h)
     para_with_date(
         "MSc in Business Analytics | Warwick Business School, UK",
-        "September 2025 – Present",
+        "September 2025 – August 2026",
         bold=True
     )
     b = bullet()
     b.add_run(
-        "Modules: Business Statistics, Advanced Data Analytics, "
-        "Generative AI and its applications, Analytics in Practice, Optimisation Models, Pricing Analytics"
+        "Grade: First Class Honours (Distinction)"
     )
 
     para_with_date(
         "Bachelors in Artificial Intelligence | Mahindra University, India",
         "September 2020 – August 2024",
         bold=True
-    )
-    b = bullet()
-    b.add_run(
-        "Modules: Deep Learning, Machine Learning, Natural Language Processing"
     )
     b = bullet()
     b.add_run("GPA: 8.33 / 10")
@@ -166,15 +172,33 @@ def create_cv_docx_india(llm_output, file_name):
     )
 
     # ---------- WORK EXPERIENCE ----------
-    h = para("WORK EXPERIENCE", bold=True, space_before=4, space_after=5)
+    h = para("WORK EXPERIENCE", bold=True, space_before=4, space_after=2)
     add_bottom_border(h)
 
+    # para_with_date(
+    #     "Consultancy Project - West Midland Trains | Warwick Business School, UK",
+    #     "April 2026 – Present",
+    #     bold=True
+    # )   
+    # for pt in llm_output.get("dissertation_project_points", []):
+    #     b = bullet()
+    #     b.add_run(pt)
+
     para_with_date(
-        "Research Intern | WBS Gillmore Financial Center, UK",
-        "June 2026 – Present",
+        "Data Scientist | Awone AI, India",
+        "November 2026 – Present",
+        bold=True
+    )
+    for pt in llm_output.get("awone_data_scientist_points", []):
+        b = bullet()
+        b.add_run(pt)
+    
+    para_with_date(
+        "Data Scientist Intern | Awone AI, India",
+        "September 2026 – November 2026",
         bold=True
     )   
-    for pt in llm_output.get("research_internship_points", []):
+    for pt in llm_output.get("awone_data_science_intern_points", []):
         b = bullet()
         b.add_run(pt)
 
@@ -184,43 +208,22 @@ def create_cv_docx_india(llm_output, file_name):
         bold=True
     )   
 
-    for pt in llm_output.get("full_time_experience_points", []):
+    for pt in llm_output.get("techolution_associate_ai_engineer_points", []):
         b = bullet()
         b.add_run(pt)
 
-    para_with_date(
-        "AI Intern | Techolution, India",
-        "November 2023 – June 2024",
-        bold=True
-    )
-
-    for pt in llm_output.get("internship_experience_points", []):
-        b = bullet()
-        b.add_run(pt)
-
-    # ---------- PROJECTS --------------
-    h = para("PROJECTS", bold=True, space_before=4, space_after=5)
-    add_bottom_border(h)
-    para_with_date(
-        "Consultancy Project - West Midland Trains | Warwick Business School, UK",
-        "June 2026 – September 2026",
-        bold=True
-    )   
-    for pt in llm_output.get("dissertation_project_points", []):
-        b = bullet()
-        b.add_run(pt)
-    
     # para_with_date(
-    #     "RAG Systems for Credit card suggestion | Warwick Business School, UK", 
-    #     "May 2026 - June 2026", 
-    #     bold = True 
+    #     "AI Intern | Techolution, India",
+    #     "November 2023 – June 2024",
+    #     bold=True
     # )
-    # for pt in llm_output.get("project_points", []):
-    #     b= bullet()
+
+    # for pt in llm_output.get("techolution_ai_intern_points", []):
+    #     b = bullet()
     #     b.add_run(pt)
 
     # ---------- SKILLS ----------
-    h = para("SKILLS", bold=True, space_before=36, space_after=5)
+    h = para("SKILLS AND INTERESTS", bold=True, space_before=4, space_after=2)
     add_bottom_border(h)
 
     b = bullet()
@@ -234,17 +237,16 @@ def create_cv_docx_india(llm_output, file_name):
     b.add_run("Cloud: ").bold = True
     b.add_run("AWS, Google Cloud Platform")
 
-    h = para("ACHIEVEMENTS AND CERTIFICATIONS", bold=True, space_before=4, space_after=5)
+    h = para("ACHIEVEMENTS AND CERTIFICATIONS", bold=True, space_before=4, space_after=2)
     add_bottom_border(h)
     ach_points = llm_output.get('achievements', None)
 
     b = bullet()
-    b.add_run("Certification: ").bold = True
+    b.add_run("Certification: ").bold = False
     add_hyperlink(
         b,
         "Google Cloud Certified Professional Machine Learning Engineer",
-        "https://www.credly.com/badges/b9a3e1c2-30ea-4b33-8f3b-0755dbe17d5e/linked_in_profile",
-        bold=True
+        "https://www.credly.com/badges/b9a3e1c2-30ea-4b33-8f3b-0755dbe17d5e/linked_in_profile"
     )
 
     if not ach_points:
@@ -264,42 +266,10 @@ def create_cv_docx_india(llm_output, file_name):
     else:
         for x in ach_points:
             b = bullet()
-            if ":" in x:
-                parts = x.split(":", 1)
-                b.add_run(parts[0] + ":").bold = True
-                b.add_run(parts[1])
-            else:
-                b.add_run(x)
-
-    # ---------- RESEARCH PUBLICATIONS ----------
-    publication_comsys_points = llm_output.get("publication_comsys_points", [])
-    publication_icetci_points = llm_output.get("publication_icetci_points", [])
-
-    if publication_comsys_points or publication_icetci_points:
-        h = para("RESEARCH PUBLICATIONS", bold=True, space_before=4, space_after=5)
-        add_bottom_border(h)
-
-        if publication_comsys_points:
-            para_with_date(
-                "Automation of Human Body Measurements from 2D Images | COMSYS 2024, Springer LNNS",
-                "",
-                bold=True
-            )
-            for pt in publication_comsys_points:
-                b = bullet()
-                b.add_run(pt)
-
-        if publication_icetci_points:
-            para_with_date(
-                "AI-Assisted Learning System for NVIDIA SDKs and Toolkits | ICETCI 2023",
-                "",
-                bold=True
-            )
-            for pt in publication_icetci_points:
-                b = bullet()
-                b.add_run(pt)
+            b.add_run(x)
 
 
+   
     # ---------- Save ----------
     doc.save(file_name)
 

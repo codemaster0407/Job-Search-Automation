@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Tracker</title>
+<style>
+:root{
+  --bg:#0b0f1a; --panel:#121828; --panel2:#1a2138; --line:#263049;
+  --text:#e8ecf5; --muted:#8b93a7; --accent:#6c7bff; --accent2:#9b6cff;
+  --green:#3ddc97; --red:#ff6b81; --amber:#ffc555; --blue:#5cc8ff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,'SF Pro',system-ui,sans-serif;background:
+  radial-gradient(1200px 600px at 80% -10%, #1b2344 0%, transparent 60%),
+  radial-gradient(900px 500px at -10% 110%, #241b3f 0%, transparent 55%), var(--bg);
+  color:var(--text);min-height:100vh}
+header{display:flex;align-items:center;gap:1rem;padding:1.1rem 2rem;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:rgba(11,15,26,.85);backdrop-filter:blur(12px);z-index:5}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.05rem}
+.logo .dot{width:10px;height:10px;border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 0 12px var(--accent)}
+nav{display:flex;gap:.4rem;margin-left:1.5rem}
+nav button{background:none;border:none;color:var(--muted);padding:.5rem .9rem;border-radius:8px;cursor:pointer;
+  font-size:.92rem;font-weight:600}
+nav button.active{color:var(--text);background:var(--panel2)}
+.spacer{flex:1}
+.btn{padding:.55rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--text);cursor:pointer;font-weight:600;font-size:.9rem;transition:.15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;box-shadow:0 4px 18px rgba(108,123,255,.35)}
+.btn.small{padding:.35rem .7rem;font-size:.82rem}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+main{max-width:1100px;margin:0 auto;padding:1.5rem 2rem 4rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;margin:1.2rem 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem}
+.stat b{font-size:1.5rem;display:block}
+.stat span{color:var(--muted);font-size:.8rem}
+.toolbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.8rem 0 1rem}
+.chip{padding:.35rem .8rem;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);
+  cursor:pointer;font-size:.82rem;font-weight:600}
+.chip.active{color:var(--text);border-color:var(--accent);background:rgba(108,123,255,.12)}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.7rem 0;
+  transition:.15s}
+.job:hover{border-color:#3a4670}
+.job .top{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.job h3{margin:0;font-size:1rem}
+.company{color:var(--accent2);font-weight:600}
+.meta{color:var(--muted);font-size:.82rem;margin-top:.25rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+.pill{font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+.pill.new{background:rgba(92,200,255,.15);color:var(--blue)}
+.pill.shortlisted{background:rgba(108,123,255,.15);color:var(--accent)}
+.pill.applied{background:rgba(61,220,151,.15);color:var(--green)}
+.pill.rejected{background:rgba(255,107,129,.15);color:var(--red)}
+.pill.archived{background:rgba(139,147,167,.15);color:var(--muted)}
+select,textarea,input{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:8px;padding:.45rem .6rem;font-size:.88rem}
+select{cursor:pointer}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{width:100%;min-height:120px;font-family:inherit;resize:vertical}
+.dir{font-family:ui-monospace,monospace;font-size:.78rem;background:var(--panel2);padding:.25rem .5rem;
+  border-radius:6px;color:var(--blue)}
+.cvdone{border-left:3px solid var(--green)}
+.err{color:var(--red);font-size:.8rem;white-space:pre-wrap}
+.modal-back{position:fixed;inset:0;background:rgba(4,6,12,.7);backdrop-filter:blur(4px);display:none;
+  align-items:center;justify-content:center;z-index:10}
+.modal-back.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.5rem;width:min(480px,92vw)}
+.modal h2{margin:0 0 1rem;font-size:1.1rem}
+.modal label{display:block;color:var(--muted);font-size:.8rem;margin:.8rem 0 .3rem}
+.modal input,.modal select{width:100%}
+.modal .row2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;background:var(--panel2);border:1px solid var(--line);
+  border-left:3px solid var(--accent);border-radius:10px;padding:.8rem 1rem;font-size:.88rem;display:none;z-index:20;max-width:380px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem 1.2rem;margin-bottom:.8rem}
+label{display:block;color:var(--muted);font-size:.8rem;margin:.7rem 0 .3rem}
+#profileForm textarea,#profileForm input{width:100%}
+.toast.error{border-left-color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:3rem 0}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.searches{margin:0 0 1rem}
+.searches .s{font-size:.8rem;color:var(--muted);padding:.35rem .6rem;border-left:2px solid var(--line);margin:.3rem 0}
+.searches .s.running{border-color:var(--amber)}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);
+  border-radius:99px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="dot"></span> Job Tracker</div>
+  <nav>
+    <button data-view="track" class="active">Track Jobs</button>
+    <button data-view="search">Job Search</button>
+    <button data-view="companies">Companies</button>
+    <button data-view="profile">Personal Details</button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn primary" id="newSearch">＋ Start Job Search</button>
+</header>
+
+<main>
+  <div class="stats" id="stats"></div>
+
+  <section id="view-track">
+    <div class="toolbar" id="filters"></div>
+    <div id="jobs"></div>
+  </section>
+
+  <section id="view-search" style="display:none">
+    <h2 style="font-size:1.05rem">Search runs</h2>
+    <p class="meta" style="color:var(--muted);font-size:.85rem;margin-top:0">
+      Click <b>Start Job Search</b>, fill in what to look for, and the browser agent picks up the request
+      (LinkedIn with a 24-hour filter by default). Results land here automatically.</p>
+    <div class="searches" id="searches"></div>
+  </section>
+
+  <section id="view-companies" style="display:none">
+    <h2 style="font-size:1.05rem">Companies for job search</h2>
+    <p class="meta" style="color:var(--muted);font-size:.85rem;margin-top:0">
+      The search agent looks for openings at these companies. With a <b>career page URL</b> it starts
+      there; with the name only, it picks its own search query.</p>
+    <form id="companyForm" class="toolbar" style="align-items:flex-start">
+      <input name="company" placeholder="Company / GCC name (required)" required style="flex:1;min-width:200px">
+      <input name="careersUrl" placeholder="Career page URL (optional)" style="flex:1.5;min-width:240px">
+      <select name="geo" style="width:110px"><option>UK</option><option>IND</option><option>REMOTE</option></select>
+      <button class="btn primary" type="submit">Add company</button>
+    </form>
+    <div id="companies"></div>
+  </section>
+
+  <section id="view-profile" style="display:none">
+    <h2 style="font-size:1.05rem">Personal details</h2>
+    <p class="meta" style="color:var(--muted);font-size:.85rem;margin-top:0">
+      Used by the search agent and the job filter. The master CV is saved to
+      <span class="dir">master_data/master_cv_context.md</span> and used by Create CV directly.</p>
+    <form id="profileForm" style="max-width:760px">
+      <div class="pgrid">
+        <div><label>Years of work experience</label>
+          <input type="number" name="yearsExperience" min="0" max="40" step="1" style="width:120px"></div>
+        <div><label>Preferred locations (comma separated)</label>
+          <input name="preferredLocations" placeholder="Hyderabad, Remote"></div>
+        <div><label>Role keywords you're aiming for (comma separated)</label>
+          <input name="roleKeywords" placeholder="Machine Learning Engineer, AI Engineer, Data Scientist"></div>
+        <div><label>Tech stack (comma separated)</label>
+          <input name="techStack" placeholder="Python, FastAPI, SQL, PyTorch, LangChain"></div>
+      </div>
+      <label>Education</label>
+      <textarea name="education" placeholder="MSc Data Science, University of X — 2025&#10;B.Tech Computer Science, ... — 2023"></textarea>
+      <label>Work experience</label>
+      <textarea name="workExperience" placeholder="Data Scientist, Awone AI (2024–present): agentic RAG pipelines, ...&#10;Associate AI Engineer, Techolution (2023–2024): ..."></textarea>
+      <label>Master CV (master_cv_context.md — the source of truth for generated CVs)</label>
+      <textarea name="masterCv" style="min-height:260px;font-family:ui-monospace,monospace;font-size:.8rem"></textarea>
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn primary" type="submit">Save details</button>
+        <span class="meta" id="profileSaved" style="color:var(--muted);font-size:.8rem"></span>
+      </div>
+    </form>
+  </section>
+</main>
+
+<!-- search modal -->
+<div class="modal-back" id="searchModal">
+  <form class="modal" id="searchForm">
+    <h2>Start Job Search</h2>
+    <label>Keywords / role</label>
+    <input name="keywords" placeholder="Machine Learning Engineer" required>
+    <div class="row2">
+      <div><label>Location</label>
+        <select name="geo"><option>UK</option><option>IND</option><option>LONDON</option>
+          <option>BENGALURU</option><option>HYDERABAD</option><option>REMOTE</option></select></div>
+      <div><label>Posted within</label>
+        <select name="postedWithin"><option>24h</option><option>week</option><option>month</option></select></div>
+    </div>
+    <label>Experience level</label>
+    <select name="levels" multiple size="4" style="height:auto">
+      <option value="2" selected>Entry</option>
+      <option value="3" selected>Associate</option>
+      <option value="4">Mid-senior</option>
+      <option value="1">Internship</option>
+    </select>
+    <div class="row" style="margin-top:1.2rem">
+      <button class="btn primary" type="submit">Queue search</button>
+      <button class="btn" type="button" id="closeModal">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const api = async (url, opts) => {
+  const r = await fetch(url, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+};
+let jobs = [], searches = [], companies = [], filter = 'all', view = 'track';
+
+function toast(msg, error = false) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (error ? ' error' : ''); t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 5000);
+}
+
+const STATUSES = ['new', 'shortlisted', 'applied', 'rejected', 'archived'];
+
+function render() {
+  // stats
+  const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
+  jobs.forEach(j => counts[j.status] = (counts[j.status] || 0) + 1);
+  $('#stats').innerHTML = `
+    <div class="stat"><b>${jobs.length}</b><span>total jobs</span></div>
+    <div class="stat"><b>${counts.new}</b><span>new</span></div>
+    <div class="stat"><b>${counts.shortlisted}</b><span>shortlisted</span></div>
+    <div class="stat"><b>${counts.applied}</b><span>applied</span></div>
+    <div class="stat"><b>${counts.rejected}</b><span>rejected</span></div>`;
+
+  // filters
+  $('#filters').innerHTML = ['all', ...STATUSES].map(s =>
+    `<button class="chip ${filter === s ? 'active' : ''}" data-f="${s}">${s}
+       ${s !== 'all' ? `(${counts[s] || 0})` : ''}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+
+  // job cards
+  const list = jobs.filter(j => filter === 'all' || j.status === filter);
+  $('#jobs').innerHTML = list.length ? '' : '<div class="empty">No jobs yet — run a search.</div>';
+  list.forEach(j => {
+    const d = document.createElement('div');
+    d.className = 'job' + (j.cvStatus === 'done' ? ' cvdone' : '');
+    d.innerHTML = `
+      <div class="top"><h3>${esc(j.role)}</h3><span class="company">${esc(j.company)}</span>
+        <span class="pill ${j.status}">${j.status}</span></div>
+      <div class="meta">${esc(j.location)} · ${j.searchDate} · ${esc(j.source)}${j.jobId ? ' · id ' + esc(j.jobId) : ''}</div>
+      ${j.url ? `<div class="row"><a href="${esc(j.url)}" target="_blank">Open posting ↗</a></div>` : ''}
+      ${j.cvDir ? `<div class="row">CV ready: <span class="dir">${esc(j.cvDir)}</span></div>` : ''}
+      ${j.error ? `<div class="err">${esc(j.error)}</div>` : ''}
+      <div class="row">
+        <select data-status>
+          ${STATUSES.map(s => `<option ${j.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        <select data-country><option value="UK">UK CV</option><option value="IND">IND CV</option></select>
+        <button class="btn small primary" data-cv
+          ${j.cvStatus === 'running' ? 'disabled' : ''}>
+          ${j.cvStatus === 'running' ? '<span class="spinner"></span> Generating…'
+            : j.cvStatus === 'done' ? 'Recreate CV' : 'Create CV'}</button>
+        ${j.cvDir ? '<button class="btn small" data-reveal>📂 Finder</button>' : ''}
+        <button class="btn small" data-del>✕</button>
+      </div>`;
+    d.querySelector('[data-status]').onchange = async (e) => {
+      Object.assign(j, await api(`/api/jobs/${j.id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: e.target.value }) }));
+      render();
+    };
+    d.querySelector('[data-cv]').onclick = async (e) => {
+      e.target.disabled = true;
+      try {
+        const out = await api(`/api/jobs/${j.id}/cv`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country: d.querySelector('[data-country]').value }) });
+        if (!out.error && !out.alreadyRunning) toast('CV generation started — takes a minute or two.');
+        if (out.alreadyRunning) toast('CV is already generating.');
+        refresh();
+      } catch (err) { toast(err.message, true); e.target.disabled = false; }
+    };
+    if (j.cvDir) d.querySelector('[data-reveal]').onclick = () =>
+      api(`/api/jobs/${j.id}/reveal`, { method: 'POST' }).catch(err => toast(err.message, true));
+    d.querySelector('[data-del]').onclick = async () => {
+      if (!confirm(`Remove ${j.role} @ ${j.company} from the tracker?`)) return;
+      await api(`/api/jobs/${j.id}`, { method: 'DELETE' }); refresh();
+    };
+    $('#jobs').appendChild(d);
+  });
+
+  // search runs
+  $('#searches').innerHTML = searches.length ? searches.map(s => `
+    <div class="s ${s.status}"><b>${esc(s.keywords)}</b> · ${s.geo} · ${s.postedWithin} ·
+      level ${s.levels?.join(',') || '-'} — <span class="pill ${s.status === 'done' ? 'applied' : 'new'}">${s.status}</span>
+      ${s.status !== 'done' ? '<span class="spinner"></span>' : ''} ${s.resultCount ? s.resultCount + ' jobs found' : ''}
+      ${s.note ? '· ' + esc(s.note) : ''}</div>`).join('')
+    : '<div class="empty">No searches queued yet.</div>';
+
+  // companies
+  const enabled = companies.filter(c => c.enabled).length;
+  $('#companies').innerHTML = companies.length
+    ? companies.map(c => `
+      <div class="job" style="${c.enabled ? '' : 'opacity:.55'}">
+        <div class="top"><h3>${esc(c.company)}</h3>
+          <span class="pill ${c.enabled ? 'shortlisted' : 'archived'}">${c.enabled ? 'enabled' : 'disabled'}</span>
+          <span class="pill new">${esc(c.geo || '-')}</span></div>
+        <div class="meta">${c.careers_url
+          ? `career page: <a href="${esc(c.careers_url)}" target="_blank">${esc(c.careers_url)}</a>`
+          : 'no career page — agent will search by name'} · last checked: ${c.last_checked || 'never'}</div>
+        <div class="row">
+          <button class="btn small" data-toggle>${c.enabled ? 'Disable' : 'Enable'}</button>
+          <button class="btn small" data-remove>✕ Remove</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">No companies yet — add the GCCs/companies you want the agent to search.</div>';
+  document.querySelectorAll('#companies [data-toggle]').forEach((b, i) => b.onclick = async () => {
+    companies = await api(`/api/companies/${encodeURIComponent(companies[i].company)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: !companies[i].enabled }) });
+    render();
+  });
+  document.querySelectorAll('#companies [data-remove]').forEach((b, i) => b.onclick = async () => {
+    if (!confirm(`Remove ${companies[i].company}?`)) return;
+    companies = await api(`/api/companies/${encodeURIComponent(companies[i].company)}`, { method: 'DELETE' });
+    render();
+  });
+}
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function refresh() {
+  try {
+    [jobs, searches, companies] = await Promise.all([
+      api('/api/jobs'), api('/api/searches'), api('/api/companies')]);
+    render();
+  } catch (e) { toast(e.message, true); }
+}
+
+// nav
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  view = b.dataset.view;
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  ['track', 'search', 'companies', 'profile'].forEach(v =>
+    $('#view-' + v).style.display = view === v ? '' : 'none');
+  if (view === 'profile') loadProfile();
+});
+
+// modal
+$('#newSearch').onclick = () => $('#searchModal').classList.add('open');
+$('#closeModal').onclick = () => $('#searchModal').classList.remove('open');
+$('#searchModal').onclick = (e) => { if (e.target === $('#searchModal')) $('#searchModal').classList.remove('open'); };
+$('#searchForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const levels = [...f.getAll('levels')];
+  try {
+    await api('/api/search', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keywords: f.get('keywords'), geo: f.get('geo'),
+        postedWithin: f.get('postedWithin'), levels: levels.length ? levels : ['2', '3'] }) });
+    $('#searchModal').classList.remove('open');
+    toast('Search queued — the browser agent will pick it up.');
+    document.querySelector('[data-view="search"]').click();
+    refresh();
+  } catch (err) { toast(err.message, true); }
+};
+
+// add company
+$('#companyForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    companies = await api('/api/companies', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ company: f.get('company'), careersUrl: f.get('careersUrl'), geo: f.get('geo') }) });
+    e.target.reset();
+    toast('Company added — the agent will search it on the next run.');
+    render();
+  } catch (err) { toast(err.message, true); }
+};
+
+// personal details
+async function loadProfile() {
+  const p = await api('/api/profile');
+  const form = $('#profileForm');
+  form.yearsExperience.value = p.yearsExperience ?? 2;
+  form.preferredLocations.value = (p.preferredLocations || []).join(', ');
+  form.roleKeywords.value = (p.roleKeywords || []).join(', ');
+  form.techStack.value = (p.techStack || []).join(', ');
+  form.education.value = p.education || '';
+  form.workExperience.value = p.workExperience || '';
+  form.masterCv.value = p.masterCv || '';
+  if (p.updatedAt) $('#profileSaved').textContent = 'last saved ' + new Date(p.updatedAt).toLocaleString();
+}
+$('#profileForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    await api('/api/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(f.entries())) });
+    $('#profileSaved').textContent = 'saved ' + new Date().toLocaleString();
+    toast('Personal details saved.');
+  } catch (err) { toast(err.message, true); }
+};
+
+refresh();
+setInterval(refresh, 5000);   // poll: CV status + agent results arrive async
+</script>
+</body>
+</html>

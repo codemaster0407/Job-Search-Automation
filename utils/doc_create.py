@@ -108,9 +108,17 @@ def create_cv_docx(llm_output, file_name):
         r_fonts.set(qn("w:ascii"), "Arial")
         r_pr.append(r_fonts)
 
+        color = OxmlElement("w:color")
+        color.set(qn("w:val"), "0563C1")
+        r_pr.append(color)
+
         sz = OxmlElement("w:sz")
         sz.set(qn("w:val"), str(size * 2))
         r_pr.append(sz)
+
+        u = OxmlElement("w:u")
+        u.set(qn("w:val"), "single")
+        r_pr.append(u)
 
         run.append(r_pr)
         run.text = text
@@ -130,28 +138,29 @@ def create_cv_docx(llm_output, file_name):
     # add_hyperlink(contact, "Git", "https://github.com/codemaster0407", size=10.5)
     contact.add_run(" | Coventry, UK")
 
+    # ---------- PROFESSIONAL SUMMARY ----------
+    # if llm_output.get("professional_summary"):
+    #     h = para("PROFESSIONAL SUMMARY", bold=True, space_before=4, space_after=2)
+    #     add_bottom_border(h)
+    #     para(llm_output["professional_summary"], space_after=4)
+
     # ---------- EDUCATION ----------
     h = para("EDUCATION & QUALIFICATIONS", bold=True, space_before=4, space_after=2)
     add_bottom_border(h)
     para_with_date(
         "MSc in Business Analytics | Warwick Business School, UK",
-        "September 2025 – Present",
+        "September 2025 – August 2026",
         bold=True
     )
     b = bullet()
     b.add_run(
-        "Modules: Business Statistics, Advanced Data Analytics, "
-        "Generative AI and its applications, Analytics in Practice, Optimisation Models, Pricing Analytics"
+        "Grade: First Class Honours (Distinction)"
     )
 
     para_with_date(
         "Bachelors in Artificial Intelligence | Mahindra University, India",
         "September 2020 – August 2024",
         bold=True
-    )
-    b = bullet()
-    b.add_run(
-        "Modules: Deep Learning, Machine Learning, Natural Language Processing"
     )
     b = bullet()
     b.add_run("GPA: 8.33 / 10")
@@ -166,22 +175,23 @@ def create_cv_docx(llm_output, file_name):
     add_bottom_border(h)
 
     para_with_date(
+            "Data Science Intern | Awone AI, Remote",
+            "September 2026 – Present",
+            bold=True
+        )   
+    for pt in llm_output.get("research_internship_points", []):
+        b = bullet()
+        b.add_run(pt)
+
+    para_with_date(
         "Consultancy Project - West Midland Trains | Warwick Business School, UK",
-        "April 2026 – Present",
+        "April 2026 – August 2026",
         bold=True
     )   
     for pt in llm_output.get("dissertation_project_points", []):
         b = bullet()
         b.add_run(pt)
 
-    para_with_date(
-        "Research Intern | WBS Gillmore Financial Center, UK",
-        "April 2026 – Present",
-        bold=True
-    )   
-    for pt in llm_output.get("research_internship_points", []):
-        b = bullet()
-        b.add_run(pt)
 
     para_with_date(
         "Associate AI Engineer | Techolution, India",
@@ -189,19 +199,10 @@ def create_cv_docx(llm_output, file_name):
         bold=True
     )   
 
-    for pt in llm_output.get("full_time_experience_points", []):
+    for pt in llm_output.get("awone_data_scientist_points", []):
         b = bullet()
         b.add_run(pt)
 
-    para_with_date(
-        "AI Intern | Techolution, India",
-        "November 2023 – June 2024",
-        bold=True
-    )
-
-    for pt in llm_output.get("internship_experience_points", []):
-        b = bullet()
-        b.add_run(pt)
 
     # ---------- SKILLS ----------
     h = para("SKILLS AND INTERESTS", bold=True, space_before=4, space_after=2)

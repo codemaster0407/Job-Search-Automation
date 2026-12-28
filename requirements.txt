@@ -48,3 +48,4 @@ crawl4ai
 groq
 streamlit
 azure-ai-inference
+vllm-mlx

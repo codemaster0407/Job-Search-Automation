@@ -10,17 +10,16 @@ client = Groq(api_key = GROQ_KEY)
 
 def groq_api_call(prompt):
     completion = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
         {
             "role": "user",
             "content": prompt
         }
         ],
-        temperature=1,
-        max_completion_tokens=8192,
+        temperature=0.1,
+        max_completion_tokens=65536,
         top_p=1,
-        reasoning_effort="medium",
         stream=True,
         stop=None
     )

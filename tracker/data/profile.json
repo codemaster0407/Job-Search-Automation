@@ -1,0 +1,19 @@
+{
+  "yearsExperience": 2,
+  "education": "MSc Data Science",
+  "workExperience": "Data Scientist at Awone AI",
+  "techStack": [
+    "Python",
+    "FastAPI",
+    "SQL"
+  ],
+  "roleKeywords": [
+    "AI Engineer",
+    "ML Engineer"
+  ],
+  "preferredLocations": [
+    "Hyderabad",
+    "Remote"
+  ],
+  "updatedAt": "2026-12-28T15:56:42.926Z"
+}

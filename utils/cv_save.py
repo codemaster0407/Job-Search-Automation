@@ -1,18 +1,35 @@
 import os 
+from datetime import date
 from utils.doc_create import create_cv_docx , create_cover_letter_docx
 from utils.doc_create_ind import create_cv_docx_india
 import json 
 from utils import docx_2_pdf
 from utils.job_tracker import log_application
     
+def get_job_dir(company_name, base_dir='jobs_csv'):
+    """Return a folder path that doesn't exist yet, so earlier runs are never overwritten.
+
+    First run:              jobs_csv/<Company>
+    Folder already exists:  jobs_csv/<Company>_<YYYY-MM-DD>
+    Same day again:         jobs_csv/<Company>_<YYYY-MM-DD>_v2, _v3, ...
+    """
+    job_dir = os.path.join(base_dir, company_name)
+    if not os.path.exists(job_dir):
+        return job_dir
+
+    dated = os.path.join(base_dir, f"{company_name}_{date.today().isoformat()}")
+    job_dir, version = dated, 2
+    while os.path.exists(job_dir):
+        job_dir = f"{dated}_v{version}"
+        version += 1
+    return job_dir
+
+
 def save_cv(json_output, country = 'IND'):
     # Create new directory for the job if it doesn't exist
     company_name = json_output.get("company_name", "Unnamed_Job").replace(" ", "_").replace("/", "_")
-    job_dir = os.path.join('jobs_csv', company_name)
-
-
-    if not os.path.exists(job_dir):
-        os.mkdir(job_dir)
+    job_dir = get_job_dir(company_name)
+    os.makedirs(job_dir)
 
     file_name = f"Chaitanya Srikanth CV"
     file_name = os.path.join(job_dir, f"{file_name}.docx")

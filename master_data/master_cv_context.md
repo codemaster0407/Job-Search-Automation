@@ -1,17 +1,5 @@
 # Master CV Context — Chaitanya Srikanth
 
-E: chaitanyamu24@gmail.com | M: +91 9014688471 | LinkedIn: https://www.linkedin.com/in/chaitanya-srikanth-769406232/ | Portfolio: https://codemaster0407.github.io/portfolio/ | Hyderabad, India
-
-EDUCATION
-
-MSc in Business Analytics | Warwick Business School, UK | September 2025 – August 2026
-Grade: First Class Honours (Distinction)
-Modules: Business Statistics, Predictive and Prescriptive Analytics, Marketing Analytics and Technology, Analytics in Practice, Optimisation Models
-
-Bachelors of Technology in AI | Mahindra University, India | September 2020 – August 2024
-GPA: 8.33 / 10
-Modules: Deep Learning, Machine Learning, Natural Language Processing, Digital Image Processing
-Merit Scholarship for academic excellence, awarded for ranking in the top 10% of the cohort for two consecutive years (2021, 2022)
 
 WORK EXPERIENCE
 
@@ -79,11 +67,10 @@ ACHIEVEMENTS
 
 - Google Frontier Hackathon: Ranked among top 4 teams presenting a financial optimization engine leveraging Linear Programming at Google London, evaluated by Google engineers and industry panels
 - NVIDIA ICETCI Hackathon: 3rd Place out of 30 teams across India; published a research paper in ICETCI 2023 on data extraction, pre-processing and ensemble training of LLMs from HuggingFace
-- Winner - 180 Degrees Consulting Warwick CIC x Enactus Warwick Consulting Case Competition (University of Warwick): developed a profitable, exit-ready growth and cost-optimisation strategy for a Series C $75M CCUS company, anchoring expansion in the Netherlands
 
 SKILLS AND CERTIFICATIONS
 
 Skills: Python, R, Deep Learning, Machine Learning, NLP, Computer Vision, OCR, PaddleOCR, FastAPI, Flask, Kubernetes, Docker, Git, TensorFlow, PyTorch, LangChain, RAGs, Vector Database, MCP, HuggingFace, LLM Post-Training, Agent Frameworks (LangGraph, OpenCode), AI Benchmarks (GSM8k), Model Evaluation, Prompt Engineering, AWS SageMaker, Terraform
 Databases: SQL, MongoDB, Firebase, Vector Database, Redis, PostgreSQL
 Cloud: AWS, Google Cloud Platform
-Certification: Google Cloud Certified Professional Machine Learning Engineer (https://www.credly.com/badges/b9a3e1c2-30ea-4b33-8f3b-0755dbe17d5e/linked_in_profile)
+Certification: Google Cloud Certified Professional Machine Learning Engineer 
